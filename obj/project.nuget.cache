@@ -1,6 +1,6 @@
 {
   "version": 2,
-  "dgSpecHash": "4V+11F1XaTg=",
+  "dgSpecHash": "sd4r3GcbFzM=",
   "success": true,
   "projectFilePath": "C:\\Users\\ku\\source\\repos\\nocscienceat.WinWingMcdu\\nocscienceat.WinWingMcdu.csproj",
   "expectedPackageFiles": [
@@ -23,6 +23,8 @@
     "C:\\Users\\ku\\.nuget\\packages\\microsoft.extensions.primitives\\10.0.3\\microsoft.extensions.primitives.10.0.3.nupkg.sha512",
     "C:\\Users\\ku\\.nuget\\packages\\microsoft.sourcelink.common\\10.0.201\\microsoft.sourcelink.common.10.0.201.nupkg.sha512",
     "C:\\Users\\ku\\.nuget\\packages\\microsoft.sourcelink.github\\10.0.201\\microsoft.sourcelink.github.10.0.201.nupkg.sha512",
+    "C:\\Users\\ku\\.nuget\\packages\\nocscienceat.xplanepanel\\1.0.2\\nocscienceat.xplanepanel.1.0.2.nupkg.sha512",
+    "C:\\Users\\ku\\.nuget\\packages\\nocscienceat.xplanewebconnector\\3.4.2\\nocscienceat.xplanewebconnector.3.4.2.nupkg.sha512",
     "C:\\Users\\ku\\.nuget\\packages\\runtime.android-arm.runtime.native.system.io.ports\\10.0.3\\runtime.android-arm.runtime.native.system.io.ports.10.0.3.nupkg.sha512",
     "C:\\Users\\ku\\.nuget\\packages\\runtime.android-arm64.runtime.native.system.io.ports\\10.0.3\\runtime.android-arm64.runtime.native.system.io.ports.10.0.3.nupkg.sha512",
     "C:\\Users\\ku\\.nuget\\packages\\runtime.android-x64.runtime.native.system.io.ports\\10.0.3\\runtime.android-x64.runtime.native.system.io.ports.10.0.3.nupkg.sha512",
@@ -41,9 +43,7 @@
     "C:\\Users\\ku\\.nuget\\packages\\runtime.osx-arm64.runtime.native.system.io.ports\\10.0.3\\runtime.osx-arm64.runtime.native.system.io.ports.10.0.3.nupkg.sha512",
     "C:\\Users\\ku\\.nuget\\packages\\runtime.osx-x64.runtime.native.system.io.ports\\10.0.3\\runtime.osx-x64.runtime.native.system.io.ports.10.0.3.nupkg.sha512",
     "C:\\Users\\ku\\.nuget\\packages\\system.io.hashing\\10.0.5\\system.io.hashing.10.0.5.nupkg.sha512",
-    "C:\\Users\\ku\\.nuget\\packages\\system.io.ports\\10.0.3\\system.io.ports.10.0.3.nupkg.sha512",
-    "C:\\Users\\ku\\.nuget\\packages\\nocscienceat.xplanepanel\\1.0.2\\nocscienceat.xplanepanel.1.0.2.nupkg.sha512",
-    "C:\\Users\\ku\\.nuget\\packages\\nocscienceat.xplanewebconnector\\3.4.2\\nocscienceat.xplanewebconnector.3.4.2.nupkg.sha512"
+    "C:\\Users\\ku\\.nuget\\packages\\system.io.ports\\10.0.3\\system.io.ports.10.0.3.nupkg.sha512"
   ],
   "logs": []
 }

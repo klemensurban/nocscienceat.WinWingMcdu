@@ -10,8 +10,7 @@
         "dependencies": {
           "HidSharp": "2.6.4",
           "Microsoft.SourceLink.GitHub": "10.0.201",
-          "nocscienceat.XPlanePanel": "1.0.2",
-          "nocscienceat.XPlaneWebConnector": "3.4.2"
+          "nocscienceat.XPlanePanel": "1.0.2"
         },
         "runtime": {
           "nocscienceat.WinWingMcdu.dll": {}
@@ -210,6 +209,34 @@
           "System.IO.Hashing": "10.0.5"
         }
       },
+      "nocscienceat.XPlanePanel/1.0.2": {
+        "dependencies": {
+          "Microsoft.Extensions.Configuration.Binder": "10.0.3",
+          "Microsoft.Extensions.Hosting.Abstractions": "10.0.3",
+          "Microsoft.Extensions.Logging.Abstractions": "10.0.3",
+          "System.IO.Ports": "10.0.3",
+          "nocscienceat.XPlaneWebConnector": "3.4.2"
+        },
+        "runtime": {
+          "lib/net10.0/nocscienceat.XPlanePanel.dll": {
+            "assemblyVersion": "1.0.2.0",
+            "fileVersion": "1.0.2.0"
+          }
+        }
+      },
+      "nocscienceat.XPlaneWebConnector/3.4.2": {
+        "dependencies": {
+          "Microsoft.Extensions.Configuration.Binder": "10.0.3",
+          "Microsoft.Extensions.Http": "10.0.3",
+          "Microsoft.Extensions.Logging": "10.0.3"
+        },
+        "runtime": {
+          "lib/net10.0/nocscienceat.XPlaneWebConnector.dll": {
+            "assemblyVersion": "3.4.2.0",
+            "fileVersion": "3.4.2.0"
+          }
+        }
+      },
       "runtime.android-arm.runtime.native.System.IO.Ports/10.0.3": {
         "runtimeTargets": {
           "runtimes/android-arm/native/libSystem.IO.Ports.Native.so": {
@@ -406,34 +433,6 @@
             "fileVersion": "10.0.326.7603"
           }
         }
-      },
-      "nocscienceat.XPlanePanel/1.0.2": {
-        "dependencies": {
-          "Microsoft.Extensions.Configuration.Binder": "10.0.3",
-          "Microsoft.Extensions.Hosting.Abstractions": "10.0.3",
-          "Microsoft.Extensions.Logging.Abstractions": "10.0.3",
-          "System.IO.Ports": "10.0.3",
-          "nocscienceat.XPlaneWebConnector": "3.4.2"
-        },
-        "runtime": {
-          "nocscienceat.XPlanePanel.dll": {
-            "assemblyVersion": "1.0.2.0",
-            "fileVersion": "1.0.2.0"
-          }
-        }
-      },
-      "nocscienceat.XPlaneWebConnector/3.4.2": {
-        "dependencies": {
-          "Microsoft.Extensions.Configuration.Binder": "10.0.3",
-          "Microsoft.Extensions.Http": "10.0.3",
-          "Microsoft.Extensions.Logging": "10.0.3"
-        },
-        "runtime": {
-          "nocscienceat.XPlaneWebConnector.dll": {
-            "assemblyVersion": "3.4.2.0",
-            "fileVersion": "3.4.2.0"
-          }
-        }
       }
     }
   },
@@ -561,6 +560,20 @@
       "sha512": "sha512-qxYAmO4ktzd9L+HMdnqWucxpu7bI9undPyACXOMqPyhaiMtbpbYL/n0ACyWIJlbyEJrXFwxiOaBOSasLtDvsCg==",
       "path": "microsoft.sourcelink.github/10.0.201",
       "hashPath": "microsoft.sourcelink.github.10.0.201.nupkg.sha512"
+    },
+    "nocscienceat.XPlanePanel/1.0.2": {
+      "type": "package",
+      "serviceable": true,
+      "sha512": "sha512-QsYSi0ngy0zvN8CAWF1ur6CV9BDZIbEItIFzUPUWcXRCEGly4/5uyKhqTgQ/GBolvTwMJlznMBVvqFxe0OyzhQ==",
+      "path": "nocscienceat.xplanepanel/1.0.2",
+      "hashPath": "nocscienceat.xplanepanel.1.0.2.nupkg.sha512"
+    },
+    "nocscienceat.XPlaneWebConnector/3.4.2": {
+      "type": "package",
+      "serviceable": true,
+      "sha512": "sha512-IeLY/p/dS6ecj5Fcmqq4PmlQ2NrObsVtKHkh7vZjhXJBRP9w1x58uwvojo0cDT+dvUQykwomwsbo1ir5T77SwQ==",
+      "path": "nocscienceat.xplanewebconnector/3.4.2",
+      "hashPath": "nocscienceat.xplanewebconnector.3.4.2.nupkg.sha512"
     },
     "runtime.android-arm.runtime.native.System.IO.Ports/10.0.3": {
       "type": "package",
@@ -694,16 +707,6 @@
       "sha512": "sha512-Zs04mZ/dQtaFQ+hpQNDtijBs+6aM9j2fQPp8zNZTfh8DboVNNv7Sw6gH00hT+PVcAhEozlfT+n59Svm6Ug8ROA==",
       "path": "system.io.ports/10.0.3",
       "hashPath": "system.io.ports.10.0.3.nupkg.sha512"
-    },
-    "nocscienceat.XPlanePanel/1.0.2": {
-      "type": "project",
-      "serviceable": false,
-      "sha512": ""
-    },
-    "nocscienceat.XPlaneWebConnector/3.4.2": {
-      "type": "project",
-      "serviceable": false,
-      "sha512": ""
     }
   }
 }

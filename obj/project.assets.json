@@ -356,6 +356,40 @@
           "buildMultiTargeting/Microsoft.SourceLink.GitHub.targets": {}
         }
       },
+      "nocscienceat.XPlanePanel/1.0.2": {
+        "type": "package",
+        "dependencies": {
+          "Microsoft.Extensions.Configuration.Binder": "10.0.3",
+          "Microsoft.Extensions.Hosting.Abstractions": "10.0.3",
+          "Microsoft.Extensions.Logging.Abstractions": "10.0.3",
+          "System.IO.Ports": "10.0.3",
+          "nocscienceat.XPlaneWebConnector": "3.4.2"
+        },
+        "compile": {
+          "lib/net10.0/nocscienceat.XPlanePanel.dll": {
+            "related": ".xml"
+          }
+        },
+        "runtime": {
+          "lib/net10.0/nocscienceat.XPlanePanel.dll": {
+            "related": ".xml"
+          }
+        }
+      },
+      "nocscienceat.XPlaneWebConnector/3.4.2": {
+        "type": "package",
+        "dependencies": {
+          "Microsoft.Extensions.Configuration.Binder": "10.0.3",
+          "Microsoft.Extensions.Http": "10.0.3",
+          "Microsoft.Extensions.Logging": "10.0.3"
+        },
+        "compile": {
+          "lib/net10.0/nocscienceat.XPlaneWebConnector.dll": {}
+        },
+        "runtime": {
+          "lib/net10.0/nocscienceat.XPlaneWebConnector.dll": {}
+        }
+      },
       "runtime.android-arm.runtime.native.System.IO.Ports/10.0.3": {
         "type": "package",
         "runtimeTargets": {
@@ -1525,38 +1559,6 @@
             "rid": "win"
           }
         }
-      },
-      "nocscienceat.XPlanePanel/1.0.2": {
-        "type": "project",
-        "framework": ".NETCoreApp,Version=v10.0",
-        "dependencies": {
-          "Microsoft.Extensions.Configuration.Binder": "10.0.3",
-          "Microsoft.Extensions.Hosting.Abstractions": "10.0.3",
-          "Microsoft.Extensions.Logging.Abstractions": "10.0.3",
-          "System.IO.Ports": "10.0.3",
-          "nocscienceat.XPlaneWebConnector": "3.4.2"
-        },
-        "compile": {
-          "bin/placeholder/nocscienceat.XPlanePanel.dll": {}
-        },
-        "runtime": {
-          "bin/placeholder/nocscienceat.XPlanePanel.dll": {}
-        }
-      },
-      "nocscienceat.XPlaneWebConnector/3.4.2": {
-        "type": "project",
-        "framework": ".NETCoreApp,Version=v10.0",
-        "dependencies": {
-          "Microsoft.Extensions.Configuration.Binder": "10.0.3",
-          "Microsoft.Extensions.Http": "10.0.3",
-          "Microsoft.Extensions.Logging": "10.0.3"
-        },
-        "compile": {
-          "bin/placeholder/nocscienceat.XPlaneWebConnector.dll": {}
-        },
-        "runtime": {
-          "bin/placeholder/nocscienceat.XPlaneWebConnector.dll": {}
-        }
       }
     }
   },
@@ -2260,6 +2262,34 @@
         "tools/netframework/zh-Hant/Microsoft.SourceLink.GitHub.resources.dll"
       ]
     },
+    "nocscienceat.XPlanePanel/1.0.2": {
+      "sha512": "QsYSi0ngy0zvN8CAWF1ur6CV9BDZIbEItIFzUPUWcXRCEGly4/5uyKhqTgQ/GBolvTwMJlznMBVvqFxe0OyzhQ==",
+      "type": "package",
+      "path": "nocscienceat.xplanepanel/1.0.2",
+      "files": [
+        ".nupkg.metadata",
+        ".signature.p7s",
+        "LICENSE.txt",
+        "README.md",
+        "lib/net10.0/nocscienceat.XPlanePanel.dll",
+        "lib/net10.0/nocscienceat.XPlanePanel.xml",
+        "nocscienceat.xplanepanel.1.0.2.nupkg.sha512",
+        "nocscienceat.xplanepanel.nuspec"
+      ]
+    },
+    "nocscienceat.XPlaneWebConnector/3.4.2": {
+      "sha512": "IeLY/p/dS6ecj5Fcmqq4PmlQ2NrObsVtKHkh7vZjhXJBRP9w1x58uwvojo0cDT+dvUQykwomwsbo1ir5T77SwQ==",
+      "type": "package",
+      "path": "nocscienceat.xplanewebconnector/3.4.2",
+      "files": [
+        ".nupkg.metadata",
+        ".signature.p7s",
+        "README.md",
+        "lib/net10.0/nocscienceat.XPlaneWebConnector.dll",
+        "nocscienceat.xplanewebconnector.3.4.2.nupkg.sha512",
+        "nocscienceat.xplanewebconnector.nuspec"
+      ]
+    },
     "runtime.android-arm.runtime.native.System.IO.Ports/10.0.3": {
       "sha512": "6W4qZX0X7FF+PHM9Kaa5ZsTLcGJAzCU7FB4Tjy1vTg2rUIEjDqijWTtpz8vY6gBzZaG+tD0/EKUyGnfq6d/d/Q==",
       "type": "package",
@@ -2840,24 +2870,13 @@
         "system.io.ports.nuspec",
         "useSharedDesignerContext.txt"
       ]
-    },
-    "nocscienceat.XPlanePanel/1.0.2": {
-      "type": "project",
-      "path": "../nocscienceat.XPlanePanel/nocscienceat.XPlanePanel.csproj",
-      "msbuildProject": "../nocscienceat.XPlanePanel/nocscienceat.XPlanePanel.csproj"
-    },
-    "nocscienceat.XPlaneWebConnector/3.4.2": {
-      "type": "project",
-      "path": "../nocscienceat.XPlaneWebConnector/nocscienceat.XPlaneWebConnector.csproj",
-      "msbuildProject": "../nocscienceat.XPlaneWebConnector/nocscienceat.XPlaneWebConnector.csproj"
     }
   },
   "projectFileDependencyGroups": {
     "net10.0": [
       "HidSharp >= 2.6.4",
       "Microsoft.SourceLink.GitHub >= 10.0.201",
-      "nocscienceat.XPlanePanel >= 1.0.2",
-      "nocscienceat.XPlaneWebConnector >= 3.4.2"
+      "nocscienceat.XPlanePanel >= 1.0.2"
     ]
   },
   "packageFolders": {
@@ -2893,14 +2912,7 @@
       "frameworks": {
         "net10.0": {
           "targetAlias": "net10.0",
-          "projectReferences": {
-            "C:\\Users\\ku\\source\\repos\\nocscienceat.XPlanePanel\\nocscienceat.XPlanePanel.csproj": {
-              "projectPath": "C:\\Users\\ku\\source\\repos\\nocscienceat.XPlanePanel\\nocscienceat.XPlanePanel.csproj"
-            },
-            "C:\\Users\\ku\\source\\repos\\nocscienceat.XPlaneWebConnector\\nocscienceat.XPlaneWebConnector.csproj": {
-              "projectPath": "C:\\Users\\ku\\source\\repos\\nocscienceat.XPlaneWebConnector\\nocscienceat.XPlaneWebConnector.csproj"
-            }
-          }
+          "projectReferences": {}
         }
       },
       "warningProperties": {
@@ -2927,6 +2939,10 @@
             "suppressParent": "All",
             "target": "Package",
             "version": "[10.0.201, )"
+          },
+          "nocscienceat.XPlanePanel": {
+            "target": "Package",
+            "version": "[1.0.2, )"
           }
         },
         "imports": [
