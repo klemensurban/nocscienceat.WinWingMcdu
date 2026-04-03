@@ -1,0 +1,204 @@
+<?xml version="1.0"?>
+<doc>
+    <assembly>
+        <name>nocscienceat.WinWingMcdu</name>
+    </assembly>
+    <members>
+        <member name="P:nocscienceat.WinWingMcdu.Configuration.WinWingMcduConfig.VendorId">
+            <summary>USB Vendor ID for WinWing devices. Default 0x4098.</summary>
+        </member>
+        <member name="P:nocscienceat.WinWingMcdu.Configuration.WinWingMcduConfig.ProductId">
+            <summary>USB Product ID. 0 = auto-detect from known device list.</summary>
+        </member>
+        <member name="P:nocscienceat.WinWingMcdu.Configuration.WinWingMcduConfig.DefaultBrightness">
+            <summary>Default LCD/key backlight brightness (0-255).</summary>
+        </member>
+        <member name="T:nocscienceat.WinWingMcdu.Hardware.McduConstants">
+            <summary>
+            Hardware constants for the WinWing MCDU display and HID protocol.
+            </summary>
+        </member>
+        <member name="F:nocscienceat.WinWingMcdu.Hardware.McduConstants.ColorValues">
+            <summary>Base color values (large font). Index by <see cref="T:nocscienceat.WinWingMcdu.Hardware.McduColor"/>.</summary>
+        </member>
+        <member name="M:nocscienceat.WinWingMcdu.Hardware.McduConstants.ColorFromChar(System.Char)">
+            <summary>Maps ToLiss color character to <see cref="T:nocscienceat.WinWingMcdu.Hardware.McduColor"/>.</summary>
+        </member>
+        <member name="T:nocscienceat.WinWingMcdu.Hardware.McduDisplayComposer">
+            <summary>
+            Composes the MCDU display page from per-color ToLiss dataref layers.
+            Each dataref update writes a single character into the appropriate layer.
+            After updates, <see cref="M:nocscienceat.WinWingMcdu.Hardware.McduDisplayComposer.Compose"/> merges all layers into the final <see cref="T:nocscienceat.WinWingMcdu.Hardware.McduPage"/>.
+            
+            All access must be from the panel work queue — no locking needed.
+            </summary>
+        </member>
+        <member name="P:nocscienceat.WinWingMcdu.Hardware.McduDisplayComposer.LayerDefinitions">
+            <summary>Gets all layer definitions for subscription registration.</summary>
+        </member>
+        <member name="M:nocscienceat.WinWingMcdu.Hardware.McduDisplayComposer.UpdateLine(System.String,System.Byte[])">
+            <summary>
+            Updates a full line layer from a decoded byte array (up to 24 bytes).
+            Called when a data-type dataref is received as a decoded string.
+            </summary>
+            <param name="dataRefBase">The dataref base name.</param>
+            <param name="bytes">Decoded byte values — one per character position.</param>
+        </member>
+        <member name="M:nocscienceat.WinWingMcdu.Hardware.McduDisplayComposer.Compose">
+            <summary>
+            Composes all layers into the page and returns it.
+            The page uses dirty-tracking — only call <see cref="M:nocscienceat.WinWingMcdu.Hardware.McduPage.Encode"/> if
+            <see cref="P:nocscienceat.WinWingMcdu.Hardware.McduPage.IsDirty"/> is true.
+            </summary>
+        </member>
+        <member name="M:nocscienceat.WinWingMcdu.Hardware.McduDisplayComposer.SetVertSlewKeys(System.Int32)">
+            <summary>Sets the VertSlewKeys value (affects arrow display on scratchpad).</summary>
+        </member>
+        <member name="M:nocscienceat.WinWingMcdu.Hardware.McduDisplayComposer.DecodeSymbol(System.Int32)">
+            <summary>
+            Decodes ToLiss 's' (symbol) layer values into display glyphs
+            with per-symbol colors matching the real Airbus MCDU.
+            </summary>
+        </member>
+        <member name="T:nocscienceat.WinWingMcdu.Hardware.McduDeviceMask">
+            <summary>Bitmask identifying which WinWing MCDU device variant is connected.</summary>
+        </member>
+        <member name="T:nocscienceat.WinWingMcdu.Hardware.McduLed">
+            <summary>LED identifiers on the WinWing MCDU hardware.</summary>
+        </member>
+        <member name="T:nocscienceat.WinWingMcdu.Hardware.McduColor">
+            <summary>MCDU display color identifiers.</summary>
+        </member>
+        <member name="T:nocscienceat.WinWingMcdu.Hardware.McduPage">
+            <summary>
+            In-memory representation of the 14×24 MCDU character display.
+            Each cell holds a character, color, and font size.
+            </summary>
+        </member>
+        <member name="F:nocscienceat.WinWingMcdu.Hardware.McduPage._lineDirty">
+            <summary>Per-line dirty flags — set when any cell in the line changes.</summary>
+        </member>
+        <member name="P:nocscienceat.WinWingMcdu.Hardware.McduPage.IsDirty">
+            <summary>True if any line is dirty since the last <see cref="M:nocscienceat.WinWingMcdu.Hardware.McduPage.Encode"/> call.</summary>
+        </member>
+        <member name="M:nocscienceat.WinWingMcdu.Hardware.McduPage.ForceDirty">
+            <summary>Forces all lines dirty so the next <see cref="M:nocscienceat.WinWingMcdu.Hardware.McduPage.Encode"/> produces a full page.</summary>
+        </member>
+        <member name="M:nocscienceat.WinWingMcdu.Hardware.McduPage.Encode">
+            <summary>
+            Encodes the entire page into the wire format for the display controller.
+            Returns a flat byte buffer ready to be chunked into 0xF2 packets.
+            Clears dirty flags after encoding.
+            </summary>
+        </member>
+        <member name="T:nocscienceat.WinWingMcdu.Hardware.McduChar">
+            <summary>A single character cell on the MCDU display.</summary>
+        </member>
+        <member name="M:nocscienceat.WinWingMcdu.Hardware.McduChar.#ctor(System.Char,nocscienceat.WinWingMcdu.Hardware.McduColor,System.Boolean)">
+            <summary>A single character cell on the MCDU display.</summary>
+        </member>
+        <member name="T:nocscienceat.WinWingMcdu.Hardware.WinWingMcduHidDevice">
+            <summary>
+            Manages the USB HID connection to a WinWing MCDU device. Handles device discovery,
+            reading button states, writing LED commands, and LCD display updates.
+            Thread-safe: writes go through a channel-based single-consumer queue,
+            reads run on a dedicated task.
+            </summary>
+        </member>
+        <member name="E:nocscienceat.WinWingMcdu.Hardware.WinWingMcduHidDevice.ReportReceived">
+            <summary>
+            Fired on the HidSharp reader thread when a HID report arrives.
+            Parameters: (byte[] report, int actualBytes).
+            Subscribers must not block and must not retain the buffer reference.
+            </summary>
+        </member>
+        <member name="E:nocscienceat.WinWingMcdu.Hardware.WinWingMcduHidDevice.Disconnected">
+            <summary>
+            Fired when the device is physically disconnected (IOException during read/write).
+            The panel handler should start a reconnection loop.
+            </summary>
+        </member>
+        <member name="P:nocscienceat.WinWingMcdu.Hardware.WinWingMcduHidDevice.IsFirstOfficer">
+            <summary>True if the detected device is a First Officer MCDU (uses MCDU2 datarefs).</summary>
+        </member>
+        <member name="M:nocscienceat.WinWingMcdu.Hardware.WinWingMcduHidDevice.FindAndOpen(System.Int32,System.Int32)">
+            <summary>
+            Discovers and opens the first matching WinWing MCDU device.
+            If <paramref name="forcePid"/> is non-zero, only that PID is tried.
+            </summary>
+        </member>
+        <member name="M:nocscienceat.WinWingMcdu.Hardware.WinWingMcduHidDevice.StartIo(System.Threading.CancellationToken)">
+            <summary>Starts the background write-channel consumer and async read loop.</summary>
+        </member>
+        <member name="M:nocscienceat.WinWingMcdu.Hardware.WinWingMcduHidDevice.InitDisplay">
+            <summary>Sends the 18 display initialization packets.</summary>
+        </member>
+        <member name="M:nocscienceat.WinWingMcdu.Hardware.WinWingMcduHidDevice.SetLed(nocscienceat.WinWingMcdu.Hardware.McduLed,System.Byte)">
+            <summary>Sends an LED brightness command.</summary>
+        </member>
+        <member name="M:nocscienceat.WinWingMcdu.Hardware.WinWingMcduHidDevice.WritePage(System.Byte[])">
+            <summary>
+            Writes an encoded page buffer to the display as a series of 0xF2 packets.
+            </summary>
+        </member>
+        <member name="M:nocscienceat.WinWingMcdu.Hardware.WinWingMcduHidDevice.ClearDisplay">
+            <summary>Clears the display to blank spaces.</summary>
+        </member>
+        <member name="M:nocscienceat.WinWingMcdu.Hardware.WinWingMcduHidDevice.CloseStreamPublic">
+            <summary>Closes the HID stream without disposing the device object.</summary>
+        </member>
+        <member name="M:nocscienceat.WinWingMcdu.Hardware.WinWingMcduHidDevice.IsDeviceDisconnected(System.IO.IOException)">
+            <summary>
+            Checks if an IOException indicates the device was physically disconnected
+            (Win32 ERROR_DEVICE_NOT_CONNECTED = 1167) vs. a read timeout.
+            </summary>
+        </member>
+        <member name="M:nocscienceat.WinWingMcdu.Hardware.WinWingMcduHidDevice.TryReopen(System.Int32,System.Int32)">
+            <summary>
+            Attempts to re-open the same device after a disconnect.
+            Returns true if the device was found and re-opened.
+            </summary>
+        </member>
+        <member name="T:nocscienceat.WinWingMcdu.Panels.McduPanelHandler">
+            <summary>
+            WinWing MCDU panel handler. Communicates with the WinWing MCDU hardware
+            via USB HID. Reads key presses, drives the character LCD display and LEDs,
+            and bridges everything to X-Plane datarefs and commands via the ToLiss plugin.
+            </summary>
+        </member>
+        <member name="M:nocscienceat.WinWingMcdu.Panels.McduPanelHandler.AnimatePlaneLandingAsync(nocscienceat.WinWingMcdu.Hardware.WinWingMcduHidDevice,System.Threading.CancellationToken)">
+            <summary>
+            Animates an ASCII art plane approaching from the upper-left and landing centered at the bottom.
+            </summary>
+        </member>
+        <member name="F:nocscienceat.WinWingMcdu.Panels.McduPanelHandler._buttonMap">
+            <summary>
+            Button dispatch table: maps HID button ID ? (label, command key).
+            Built in <see cref="M:nocscienceat.WinWingMcdu.Panels.McduPanelHandler.CreateButtonDispatchTable"/> after device detection.
+            </summary>
+        </member>
+        <member name="M:nocscienceat.WinWingMcdu.Panels.McduPanelHandler.RegisterDataRefsAndCommands">
+            <summary>
+            Registers all dataref paths and X-Plane command paths used by the MCDU panel.
+            Uses the detected device mask to switch between MCDU1 (Captain) and MCDU2 (FO) paths.
+            Called by the base class before <see cref="M:nocscienceat.WinWingMcdu.Panels.McduPanelHandler.OnConnectedAsync(System.Threading.CancellationToken)"/>.
+            </summary>
+        </member>
+        <member name="M:nocscienceat.WinWingMcdu.Panels.McduPanelHandler.CreateButtonDispatchTable">
+            <summary>
+            Builds the HID button ID ? command key dispatch table.
+            </summary>
+        </member>
+        <member name="M:nocscienceat.WinWingMcdu.Panels.McduPanelHandler.SubscribeToDataRefsAsync(System.Threading.CancellationToken)">
+            <summary>
+            Subscribes to all MCDU-related datarefs and sets up teleport detection.
+            Display datarefs are built programmatically from <see cref="P:nocscienceat.WinWingMcdu.Hardware.McduDisplayComposer.LayerDefinitions"/>.
+            </summary>
+        </member>
+        <member name="M:nocscienceat.WinWingMcdu.Panels.McduPanelHandler.HandleTeleportAsync(System.Threading.CancellationToken)">
+            <summary>
+            Handles teleport recovery: waits for AirbusFBW alive, then resets HID device.
+            </summary>
+        </member>
+    </members>
+</doc>
