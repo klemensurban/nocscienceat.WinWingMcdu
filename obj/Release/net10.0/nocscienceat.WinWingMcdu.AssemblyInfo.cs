@@ -16,7 +16,7 @@ using System.Reflection;
 [assembly: System.Reflection.AssemblyDescriptionAttribute("WinWing MCDU panel driver for the nocscienceat.XPlanePanel, nocscienceat.XPlaneWe" +
     "bConnector framework.")]
 [assembly: System.Reflection.AssemblyFileVersionAttribute("1.0.0.0")]
-[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+22f2b41eed8bfb2f91748b6a6897024840af42f3")]
+[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+e90f26d42eff3632b0d74461de6083044f5a9c1f")]
 [assembly: System.Reflection.AssemblyProductAttribute("nocscienceat.WinWingMcdu")]
 [assembly: System.Reflection.AssemblyTitleAttribute("nocscienceat.WinWingMcdu")]
 [assembly: System.Reflection.AssemblyVersionAttribute("1.0.0.0")]

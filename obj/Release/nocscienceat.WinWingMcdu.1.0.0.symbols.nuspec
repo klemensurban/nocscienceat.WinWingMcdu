@@ -10,7 +10,7 @@
     <projectUrl>https://github.com/klemensurban/nocscienceat.WinWingMcdu</projectUrl>
     <description>WinWing MCDU panel driver for the nocscienceat.XPlanePanel, nocscienceat.XPlaneWebConnector framework.</description>
     <tags>xplane mcdu winwing simulator flight hardware hid airbus</tags>
-    <repository type="git" url="https://github.com/klemensurban/nocscienceat.WinWingMcdu" branch="refs/heads/main" commit="22f2b41eed8bfb2f91748b6a6897024840af42f3" />
+    <repository type="git" url="https://github.com/klemensurban/nocscienceat.WinWingMcdu" branch="refs/heads/main" commit="e90f26d42eff3632b0d74461de6083044f5a9c1f" />
     <dependencies>
       <group targetFramework="net10.0">
         <dependency id="HidSharp" version="2.6.4" exclude="Build,Analyzers" />
