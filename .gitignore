@@ -1,0 +1,25 @@
+﻿## .NET build output
+[Bb]in/
+[Oo]bj/
+
+## NuGet packages / output
+*.nupkg
+*.snupkg
+
+## User-specific / IDE
+.vs/
+*.user
+*.suo
+*.userosscache
+*.sln.docstates
+
+## Rider
+.idea/
+
+## Test results
+[Tt]est[Rr]esult*/
+[Bb]uild[Ll]og.*
+
+## OS files
+.DS_Store
+Thumbs.db
