@@ -6,7 +6,7 @@
   "compilationOptions": {},
   "targets": {
     ".NETCoreApp,Version=v10.0": {
-      "nocscienceat.WinWingMcdu/1.0.0": {
+      "nocscienceat.WinWingMcdu/2.0.0": {
         "dependencies": {
           "HidSharp": "2.6.4",
           "Microsoft.SourceLink.GitHub": "10.0.201",
@@ -437,7 +437,7 @@
     }
   },
   "libraries": {
-    "nocscienceat.WinWingMcdu/1.0.0": {
+    "nocscienceat.WinWingMcdu/2.0.0": {
       "type": "project",
       "serviceable": false,
       "sha512": ""

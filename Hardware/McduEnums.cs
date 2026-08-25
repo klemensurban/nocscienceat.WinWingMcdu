@@ -1,4 +1,4 @@
-// Copyright (c) 2026 Klemens Urban <klemens.urban@outlook.com>
+﻿// Copyright (c) 2026 Klemens Urban <klemens.urban@outlook.com>
 // Hardware protocol definitions derived from reverse engineering by
 // memo5@gmx.at (https://github.com/schenlap/winwing_mcdu)
 // SPDX-License-Identifier: GPL-3.0-only
@@ -7,7 +7,7 @@ namespace nocscienceat.WinWingMcdu.Hardware;
 
 /// <summary>Bitmask identifying which WinWing MCDU device variant is connected.</summary>
 [Flags]
-public enum McduDeviceMask
+internal enum McduDeviceMask
 {
     None = 0,
     Mcdu = 0x01,
@@ -16,8 +16,19 @@ public enum McduDeviceMask
     Observer = 0x40
 }
 
+/// <summary>
+/// Flight-deck MCDU position. The numeric value maps directly to the ToLiss
+/// dataref/command unit token (e.g. <c>AirbusFBW/MCDU1*</c>, <c>MCDU2*</c>, <c>MCDU3*</c>).
+/// </summary>
+public enum McduUnit
+{
+    Captain = 1,      // AirbusFBW/MCDU1*
+    FirstOfficer = 2, // AirbusFBW/MCDU2*
+    Observer = 3      // AirbusFBW/MCDU3*
+}
+
 /// <summary>LED identifiers on the WinWing MCDU hardware.</summary>
-public enum McduLed : byte
+internal enum McduLed : byte
 {
     Backlight = 0,
     ScreenBacklight = 1,
@@ -33,7 +44,7 @@ public enum McduLed : byte
 }
 
 /// <summary>MCDU display color identifiers.</summary>
-public enum McduColor : byte
+internal enum McduColor : byte
 {
     Black = 0,
     Amber = 1,

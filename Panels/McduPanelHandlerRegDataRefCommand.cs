@@ -1,4 +1,4 @@
-// Copyright (c) 2026 Klemens Urban <klemens.urban@outlook.com>
+﻿// Copyright (c) 2026 Klemens Urban <klemens.urban@outlook.com>
 // SPDX-License-Identifier: GPL-3.0-only
 
 using nocscienceat.WinWingMcdu.Hardware;
@@ -15,13 +15,13 @@ public partial class McduPanelHandler
 
     /// <summary>
     /// Registers all dataref paths and X-Plane command paths used by the MCDU panel.
-    /// Uses the detected device mask to switch between MCDU1 (Captain) and MCDU2 (FO) paths.
+    /// Uses the detected unit to switch between MCDU1 (Captain), MCDU2 (FO) and MCDU3 (Observer) paths.
     /// Called by the base class before <see cref="OnConnectedAsync"/>.
     /// </summary>
     protected override void RegisterDataRefsAndCommands()
     {
-        // FO mode: all MCDU1 paths become MCDU2
-        string mcdu = _isFo ? "MCDU2" : "MCDU1";
+        // Unit-specific paths: MCDU1 (Captain) / MCDU2 (FO) / MCDU3 (Observer).
+        string mcdu = UnitToken;
 
         // ===== Key commands =====
         RegisterCommands(

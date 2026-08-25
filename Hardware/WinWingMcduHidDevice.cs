@@ -1,4 +1,4 @@
-// Copyright (c) 2026 Klemens Urban <klemens.urban@outlook.com>
+ï»¿// Copyright (c) 2026 Klemens Urban <klemens.urban@outlook.com>
 // Hardware protocol definitions derived from reverse engineering by
 // memo5@gmx.at (https://github.com/schenlap/winwing_mcdu)
 // SPDX-License-Identifier: GPL-3.0-only
@@ -17,7 +17,7 @@ namespace nocscienceat.WinWingMcdu.Hardware;
 /// Thread-safe: writes go through a channel-based single-consumer queue,
 /// reads run on a dedicated task.
 /// </summary>
-public sealed class WinWingMcduHidDevice : IDisposable
+internal sealed class WinWingMcduHidDevice : IDisposable
 {
     private int _inputReportSize;
     private readonly ILogger _logger;
@@ -44,8 +44,37 @@ public sealed class WinWingMcduHidDevice : IDisposable
     public McduDeviceMask DeviceMask { get; private set; }
     public bool IsOpen => _stream != null;
 
-    /// <summary>True if the detected device is a First Officer MCDU (uses MCDU2 datarefs).</summary>
-    public bool IsFirstOfficer => DeviceMask.HasFlag(McduDeviceMask.FirstOfficer);
+    /// <summary>The flight-deck position (Captain/FirstOfficer/Observer) of the opened device.</summary>
+    public McduUnit Unit => UnitFromMask(DeviceMask);
+
+    /// <summary>Maps a device mask to its flight-deck MCDU unit.</summary>
+    public static McduUnit UnitFromMask(McduDeviceMask mask) =>
+        mask.HasFlag(McduDeviceMask.FirstOfficer) ? McduUnit.FirstOfficer :
+        mask.HasFlag(McduDeviceMask.Observer)     ? McduUnit.Observer     :
+                                                    McduUnit.Captain;
+
+    /// <summary>
+    /// Determines the flight-deck unit WITHOUT opening the device.
+    /// If <paramref name="forcePid"/> is non-zero, its mask is looked up in
+    /// <see cref="McduConstants.KnownDevices"/>; otherwise the first present known
+    /// device on the USB bus is used. Defaults to <see cref="McduUnit.Captain"/>.
+    /// </summary>
+    public static McduUnit DetectUnit(int vid, int forcePid)
+    {
+        if (forcePid != 0)
+        {
+            var known = McduConstants.KnownDevices.FirstOrDefault(d => d.Pid == forcePid);
+            return UnitFromMask(known.Mask);
+        }
+
+        foreach (var (pid, _, mask) in McduConstants.KnownDevices)
+        {
+            if (DeviceList.Local.GetHidDevices(vid, pid).Any())
+                return UnitFromMask(mask);
+        }
+
+        return McduUnit.Captain;
+    }
 
     public WinWingMcduHidDevice(ILogger logger)
     {
@@ -190,7 +219,7 @@ public sealed class WinWingMcduHidDevice : IDisposable
             }
             catch (IOException)
             {
-                // Read timeout or transient I/O error — retry silently
+                // Read timeout or transient I/O error â€” retry silently
             }
             catch (Exception ex)
             {
@@ -229,7 +258,7 @@ public sealed class WinWingMcduHidDevice : IDisposable
                 }
                 catch (IOException)
                 {
-                    // Transient write error — skip this packet
+                    // Transient write error â€” skip this packet
                 }
                 catch (Exception ex)
                 {
@@ -248,9 +277,6 @@ public sealed class WinWingMcduHidDevice : IDisposable
         CloseStream();
     }
 
-    /// <summary>Closes the HID stream without disposing the device object.</summary>
-    public void CloseStreamPublic() => CloseStream();
-
     private void CloseStream()
     {
         var s = Interlocked.Exchange(ref _stream, null);
@@ -265,15 +291,5 @@ public sealed class WinWingMcduHidDevice : IDisposable
     private static bool IsDeviceDisconnected(IOException ex)
     {
         return ex.InnerException is Win32Exception { NativeErrorCode: 1167 };
-    }
-
-    /// <summary>
-    /// Attempts to re-open the same device after a disconnect.
-    /// Returns true if the device was found and re-opened.
-    /// </summary>
-    public bool TryReopen(int vid, int forcePid)
-    {
-        CloseStream();
-        return FindAndOpen(vid, forcePid);
     }
 }

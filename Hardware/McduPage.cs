@@ -1,4 +1,4 @@
-// Copyright (c) 2026 Klemens Urban <klemens.urban@outlook.com>
+ï»¿// Copyright (c) 2026 Klemens Urban <klemens.urban@outlook.com>
 // SPDX-License-Identifier: GPL-3.0-only
 
 using System.Diagnostics;
@@ -6,15 +6,15 @@ using System.Diagnostics;
 namespace nocscienceat.WinWingMcdu.Hardware;
 
 /// <summary>
-/// In-memory representation of the 14×24 MCDU character display.
+/// In-memory representation of the 14Ã—24 MCDU character display.
 /// Each cell holds a character, color, and font size.
 /// </summary>
-public sealed class McduPage
+internal sealed class McduPage
 {
     public McduChar[,] Cells { get; } = new McduChar[McduConstants.PageLines, McduConstants.CharsPerLine];
     public int VertSlewKeys { get; set; }
 
-    /// <summary>Per-line dirty flags — set when any cell in the line changes.</summary>
+    /// <summary>Per-line dirty flags â€” set when any cell in the line changes.</summary>
     private readonly bool[] _lineDirty = new bool[McduConstants.PageLines];
 
     /// <summary>True if any line is dirty since the last <see cref="Encode"/> call.</summary>
@@ -59,7 +59,7 @@ public sealed class McduPage
     public byte[] Encode()
     {
         // Estimate: each char produces 2 (color) + 1..3 (char) bytes.
-        // Worst case: 5 bytes × 14 × 24 = 1,680 bytes.
+        // Worst case: 5 bytes Ã— 14 Ã— 24 = 1,680 bytes.
         var buf = new List<byte>(1700);
 
         for (int line = 0; line < McduConstants.PageLines; line++)
@@ -118,7 +118,7 @@ public sealed class McduPage
                 buf.Add(0xE2); buf.Add(0x86); buf.Add(0x92); // ?
                 break;
             case '`':
-                buf.Add(0xC2); buf.Add(0xB0); // °
+                buf.Add(0xC2); buf.Add(0xB0); // Â°
                 break;
             default:
                 buf.Add((byte)ch);
@@ -128,7 +128,7 @@ public sealed class McduPage
 }
 
 /// <summary>A single character cell on the MCDU display.</summary>
-public record struct McduChar(char Char, McduColor Color, bool SmallFont)
+internal record struct McduChar(char Char, McduColor Color, bool SmallFont)
 {
     public static readonly McduChar Empty = new(' ', McduColor.White, false);
 }

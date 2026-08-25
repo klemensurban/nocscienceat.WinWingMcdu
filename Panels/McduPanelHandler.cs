@@ -21,7 +21,9 @@ public partial class McduPanelHandler : PanelHandlerBase<WinWingMcduConfig>
     private WinWingMcduHidDevice? _hidDevice;
     private readonly McduDisplayComposer _composer = new();
     private readonly string _panelName;
-    private bool _isFo;
+    private readonly int _forcePid;
+    private readonly McduUnit? _forcedUnit;
+    private McduUnit _unit = McduUnit.Captain;
     private bool _baselineEstablished;
     private uint _lastButtons0, _lastButtons1, _lastButtons2;
     private bool _teleportRecoveryActive;
@@ -34,14 +36,38 @@ public partial class McduPanelHandler : PanelHandlerBase<WinWingMcduConfig>
     public override string PanelName => _panelName ?? s_pendingPanelName ?? "MCDU";
     public override bool IsConnected => _hidDevice?.IsOpen ?? false;
 
+    /// <summary>ToLiss dataref/command unit token for the active unit: "MCDU1" | "MCDU2" | "MCDU3".</summary>
+    private string UnitToken => $"MCDU{(int)_unit}";
+
+    /// <summary>
+    /// Index into the <c>AirbusFBW/DUBrightness</c> float array for this unit's MCDU display.
+    /// 6 = Captain MCDU, 7 = First Officer MCDU (both verified). 8 = Observer MCDU
+    /// (extrapolated from the Capt/FO pattern — unverified until testable).
+    /// </summary>
+    private int ScreenBrightnessDuIndex => _unit switch
+    {
+        McduUnit.FirstOfficer => 7,
+        McduUnit.Observer => 8,
+        _ => 6,
+    };
+
     public McduPanelHandler(IXPlaneWebConnector connector, IConfiguration configuration,
         ILogger<McduPanelHandler> logger, IDataRefCommandProvider? overrideProvider = null,
-        string panelName = "MCDU")
+        string panelName = "MCDU", int forcePid = 0, McduUnit? forcedUnit = null)
         : base(connector, CapturePanelName(configuration, panelName), logger, overrideProvider)
     {
         _panelName = panelName;
+        _forcePid = forcePid;
+        _forcedUnit = forcedUnit;
         s_pendingPanelName = null;
     }
+
+    /// <summary>
+    /// USB Product ID to open. When the meta panel binds this handler to a specific
+    /// device it passes a non-zero <c>forcePid</c>; otherwise the configured
+    /// <see cref="WinWingMcduConfig.ProductId"/> (0 = auto-detect) is used.
+    /// </summary>
+    private int EffectiveProductId => _forcePid != 0 ? _forcePid : _config.ProductId;
 
     private static IConfiguration CapturePanelName(IConfiguration config, string panelName)
     {
@@ -53,12 +79,23 @@ public partial class McduPanelHandler : PanelHandlerBase<WinWingMcduConfig>
     // Lifecycle
     // =====================================================================
 
+    public override async Task ConnectAsync(CancellationToken cancellationToken)
+    {
+        // Resolve the flight-deck unit BEFORE the base class runs
+        // RegisterDataRefsAndCommands(), which needs the correct MCDUx token.
+        // (The full device open still happens later in OnConnectedAsync.)
+        _unit = _forcedUnit ?? WinWingMcduHidDevice.DetectUnit(_config.VendorId, EffectiveProductId);
+        _logger.LogInformation("[MCDU] Resolved unit {Unit} — using {Token} datarefs/commands", _unit, UnitToken);
+
+        await base.ConnectAsync(cancellationToken);
+    }
+
     protected override async Task OnConnectedAsync(CancellationToken cancellationToken)
     {
         // 1. Open the WinWing MCDU USB HID device
         _hidDevice = new WinWingMcduHidDevice(_logger);
 
-        if (!_hidDevice.FindAndOpen(_config.VendorId, _config.ProductId))
+        if (!_hidDevice.FindAndOpen(_config.VendorId, EffectiveProductId))
         {
             _logger.LogWarning("{Panel} no compatible WinWing MCDU device found", PanelName);
             _hidDevice.Dispose();
@@ -66,10 +103,13 @@ public partial class McduPanelHandler : PanelHandlerBase<WinWingMcduConfig>
             return;
         }
 
-        // 2. Set FO flag for dataref/command path switching
-        _isFo = _hidDevice.IsFirstOfficer;
-        if (_isFo)
-            _logger.LogInformation("[MCDU] First Officer mode — using MCDU2 datarefs");
+        // 2. Verify the opened device matches the unit resolved at registration time.
+        //    A mismatch means datarefs/commands were registered for the wrong unit.
+        if (_hidDevice.Unit != _unit)
+        {
+            _logger.LogWarning("[MCDU] Unit mismatch: registered for {Registered} but opened device is {Opened}. " +
+                "Set Panels:{Panel}:ProductId explicitly to avoid this.", _unit, _hidDevice.Unit, PanelName);
+        }
 
         // 3. Build button dispatch table
         CreateButtonDispatchTable();
@@ -148,7 +188,7 @@ public partial class McduPanelHandler : PanelHandlerBase<WinWingMcduConfig>
                 {
                     // Create a fresh device — clean channel, no stale packets
                     var newDevice = new WinWingMcduHidDevice(_logger);
-                    if (!newDevice.FindAndOpen(_config.VendorId, _config.ProductId))
+                    if (!newDevice.FindAndOpen(_config.VendorId, EffectiveProductId))
                     {
                         newDevice.Dispose();
                         continue;

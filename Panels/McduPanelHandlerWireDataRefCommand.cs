@@ -1,4 +1,4 @@
-// Copyright (c) 2026 Klemens Urban <klemens.urban@outlook.com>
+ï»¿// Copyright (c) 2026 Klemens Urban <klemens.urban@outlook.com>
 // SPDX-License-Identifier: GPL-3.0-only
 
 using Microsoft.Extensions.Logging;
@@ -9,15 +9,19 @@ namespace nocscienceat.WinWingMcdu.Panels;
 public partial class McduPanelHandler
 {
     /// <summary>
+    /// Builds the full ToLiss dataref path for a layer on the active unit.
+    /// e.g. suffix "titleg" â†’ "AirbusFBW/MCDU1titleg" (Captain) / "AirbusFBW/MCDU2titleg" (FO).
+    /// </summary>
+    private string ToUnitPath(string suffix) => $"AirbusFBW/{UnitToken}{suffix}";
+
+    /// <summary>
     /// Subscribes to all MCDU-related datarefs and sets up teleport detection.
     /// Display datarefs are built programmatically from <see cref="McduDisplayComposer.LayerDefinitions"/>.
     /// </summary>
     private async Task SubscribeToDataRefsAsync(CancellationToken cancellationToken)
     {
-        string mcdu = _isFo ? "MCDU2" : "MCDU1";
-
         // ========================================================================
-        // CACHE WARM-UP — pre-resolve ALL dataref IDs in parallel (like OVH).
+        // CACHE WARM-UP
         // This avoids serial HTTP round-trips during subscription, which cause
         // the visible "line by line" drawing effect on the first page.
         // ========================================================================
@@ -25,21 +29,19 @@ public partial class McduPanelHandler
         var preResolveTasks = new List<Task>();
         foreach (var def in McduDisplayComposer.LayerDefinitions)
         {
-            string dataRefPath = _isFo
-                ? def.DataRefBase.Replace("MCDU1", "MCDU2")
-                : def.DataRefBase;
+            string dataRefPath = ToUnitPath(def.Suffix);
             preResolveTasks.Add(_connector.PreResolveDataRefAsync(dataRefPath));
         }
         // Also pre-resolve scalar datarefs
         preResolveTasks.Add(_connector.PreResolveDataRefAsync(GetDataRefPath("VertSlewKeys")));
-        preResolveTasks.Add(_connector.PreResolveDataRefAsync(GetDataRefPath("ScreenBrightness") + "[6]"));
+        preResolveTasks.Add(_connector.PreResolveDataRefAsync(GetDataRefPath("ScreenBrightness") + $"[{ScreenBrightnessDuIndex}]"));
         preResolveTasks.Add(_connector.PreResolveDataRefAsync(GetDataRefPath("KeyBacklight")));
 
         await Task.WhenAll(preResolveTasks);
         _logger.LogInformation("[MCDU] Pre-resolved {Count} dataref IDs", preResolveTasks.Count);
 
         // ========================================================================
-        // DISPLAY LAYERS — subscribe to each per-color dataref as data/string.
+        // DISPLAY LAYERS â€” subscribe to each per-color dataref as data/string.
         // ToLiss MCDU datarefs are byte-array (data) type, not int arrays.
         // Each subscription receives all 24 character bytes at once.
         // ========================================================================
@@ -48,12 +50,10 @@ public partial class McduPanelHandler
         int displaySubFailed = 0;
         foreach (var def in McduDisplayComposer.LayerDefinitions)
         {
-            // FO mode: replace MCDU1 with MCDU2 in dataref paths
-            string dataRefPath = _isFo
-                ? def.DataRefBase.Replace("MCDU1", "MCDU2")
-                : def.DataRefBase;
+            // Map the unit-relative suffix to the active unit's dataref path.
+            string dataRefPath = ToUnitPath(def.Suffix);
 
-            string capturedBase = def.DataRefBase; // always use MCDU1 key for composer lookup
+            string capturedKey = def.Suffix; // unit-relative composer key
 
             try
             {
@@ -61,7 +61,7 @@ public partial class McduPanelHandler
                     (string value) => EnqueueWork(() =>
                     {
                         byte[] bytes = System.Text.Encoding.Latin1.GetBytes(value);
-                        _composer.UpdateLine(capturedBase, bytes);
+                        _composer.UpdateLine(capturedKey, bytes);
                         FlushDisplayIfDirty();
                     }));
 
@@ -78,7 +78,7 @@ public partial class McduPanelHandler
             displaySubCount, displaySubFailed);
 
         if (displaySubFailed > 0)
-            _logger.LogWarning("[MCDU] {Failed} display datarefs not found — ToLiss aircraft may not be loaded yet. Restart after loading.", displaySubFailed);
+            _logger.LogWarning("[MCDU] {Failed} display datarefs not found â€” ToLiss aircraft may not be loaded yet. Restart after loading.", displaySubFailed);
 
         // ========================================================================
         // VERT SLEW KEYS
@@ -94,16 +94,16 @@ public partial class McduPanelHandler
         }
         catch (HttpRequestException ex) when (ex.StatusCode == System.Net.HttpStatusCode.NotFound)
         {
-            _logger.LogWarning("[MCDU] VertSlewKeys dataref not found — skipping");
+            _logger.LogWarning("[MCDU] VertSlewKeys dataref not found â€” skipping");
         }
 
         // ========================================================================
-        // BRIGHTNESS — screen and key backlight
+        // BRIGHTNESS â€” screen and key backlight
         // ========================================================================
 
         try
         {
-            await _connector.SubscribeAsync(GetDataRefPath("ScreenBrightness") + "[6]",
+            await _connector.SubscribeAsync(GetDataRefPath("ScreenBrightness") + $"[{ScreenBrightnessDuIndex}]",
                 (float value) => EnqueueWork(() =>
                 {
                     byte brightness = (byte)Math.Clamp((int)(value * 255f), 0, 255);
@@ -112,7 +112,7 @@ public partial class McduPanelHandler
         }
         catch (HttpRequestException ex) when (ex.StatusCode == System.Net.HttpStatusCode.NotFound)
         {
-            _logger.LogWarning("[MCDU] ScreenBrightness dataref not found — skipping");
+            _logger.LogWarning("[MCDU] ScreenBrightness dataref not found â€” skipping");
         }
 
         try
@@ -125,11 +125,11 @@ public partial class McduPanelHandler
         }
         catch (HttpRequestException ex) when (ex.StatusCode == System.Net.HttpStatusCode.NotFound)
         {
-            _logger.LogWarning("[MCDU] KeyBacklight dataref not found — skipping");
+            _logger.LogWarning("[MCDU] KeyBacklight dataref not found â€” skipping");
         }
 
         // ========================================================================
-        // COMMAND CACHE WARM-UP — pre-resolve all command IDs
+        // COMMAND CACHE WARM-UP â€” pre-resolve all command IDs
         // ========================================================================
 
         var warmUpTasks = new List<Task>();
@@ -173,7 +173,7 @@ public partial class McduPanelHandler
     /// </summary>
     private async Task HandleTeleportAsync(CancellationToken cancellationToken)
     {
-        _logger.LogInformation("[MCDU] Teleport recovery — waiting for AirbusFBW alive");
+        _logger.LogInformation("[MCDU] Teleport recovery â€” waiting for AirbusFBW alive");
 
         var tcs = new TaskCompletionSource<int>();
         using var sub = await _connector.SubscribeAsync("xplanewebconnector/AirbusFBWalive",
@@ -186,11 +186,11 @@ public partial class McduPanelHandler
         try
         {
             await tcs.Task.WaitAsync(cts.Token);
-            _logger.LogInformation("[MCDU] AirbusFBW alive confirmed — resetting HID device");
+            _logger.LogInformation("[MCDU] AirbusFBW alive confirmed â€” resetting HID device");
         }
         catch (OperationCanceledException)
         {
-            _logger.LogWarning("[MCDU] AirbusFBW alive timeout — proceeding anyway");
+            _logger.LogWarning("[MCDU] AirbusFBW alive timeout â€” proceeding anyway");
         }
 
         // Reset HID: re-init display and re-establish baseline

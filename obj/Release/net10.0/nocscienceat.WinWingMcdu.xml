@@ -33,6 +33,42 @@
             All access must be from the panel work queue — no locking needed.
             </summary>
         </member>
+        <member name="T:nocscienceat.WinWingMcdu.Hardware.McduDisplayComposer.LayerDef">
+            <param name="Suffix">
+            Unit-relative dataref suffix, e.g. "titleg", "label3w", "spw". The owning panel
+            prepends "AirbusFBW/MCDU{n}" (n = 1 Captain / 2 FO / 3 Observer) to form the real
+            dataref path. This same suffix is used as the composer's internal layer key.
+            </param>
+            <param name="DisplayLine">Zero-based display line this layer writes to.</param>
+            <param name="ColorChar">ToLiss color character for this layer (see <see cref="M:nocscienceat.WinWingMcdu.Hardware.McduConstants.ColorFromChar(System.Char)"/>).</param>
+            <param name="SmallFont">True if this layer renders using the small font.</param>
+        </member>
+        <member name="M:nocscienceat.WinWingMcdu.Hardware.McduDisplayComposer.LayerDef.#ctor(System.String,System.Int32,System.Char,System.Boolean)">
+            <param name="Suffix">
+            Unit-relative dataref suffix, e.g. "titleg", "label3w", "spw". The owning panel
+            prepends "AirbusFBW/MCDU{n}" (n = 1 Captain / 2 FO / 3 Observer) to form the real
+            dataref path. This same suffix is used as the composer's internal layer key.
+            </param>
+            <param name="DisplayLine">Zero-based display line this layer writes to.</param>
+            <param name="ColorChar">ToLiss color character for this layer (see <see cref="M:nocscienceat.WinWingMcdu.Hardware.McduConstants.ColorFromChar(System.Char)"/>).</param>
+            <param name="SmallFont">True if this layer renders using the small font.</param>
+        </member>
+        <member name="P:nocscienceat.WinWingMcdu.Hardware.McduDisplayComposer.LayerDef.Suffix">
+            <summary>
+            Unit-relative dataref suffix, e.g. "titleg", "label3w", "spw". The owning panel
+            prepends "AirbusFBW/MCDU{n}" (n = 1 Captain / 2 FO / 3 Observer) to form the real
+            dataref path. This same suffix is used as the composer's internal layer key.
+            </summary>
+        </member>
+        <member name="P:nocscienceat.WinWingMcdu.Hardware.McduDisplayComposer.LayerDef.DisplayLine">
+            <summary>Zero-based display line this layer writes to.</summary>
+        </member>
+        <member name="P:nocscienceat.WinWingMcdu.Hardware.McduDisplayComposer.LayerDef.ColorChar">
+            <summary>ToLiss color character for this layer (see <see cref="M:nocscienceat.WinWingMcdu.Hardware.McduConstants.ColorFromChar(System.Char)"/>).</summary>
+        </member>
+        <member name="P:nocscienceat.WinWingMcdu.Hardware.McduDisplayComposer.LayerDef.SmallFont">
+            <summary>True if this layer renders using the small font.</summary>
+        </member>
         <member name="P:nocscienceat.WinWingMcdu.Hardware.McduDisplayComposer.LayerDefinitions">
             <summary>Gets all layer definitions for subscription registration.</summary>
         </member>
@@ -41,7 +77,7 @@
             Updates a full line layer from a decoded byte array (up to 24 bytes).
             Called when a data-type dataref is received as a decoded string.
             </summary>
-            <param name="dataRefBase">The dataref base name.</param>
+            <param name="layerKey">The unit-relative layer key (see <see cref="P:nocscienceat.WinWingMcdu.Hardware.McduDisplayComposer.LayerDef.Suffix"/>).</param>
             <param name="bytes">Decoded byte values — one per character position.</param>
         </member>
         <member name="M:nocscienceat.WinWingMcdu.Hardware.McduDisplayComposer.Compose">
@@ -62,6 +98,12 @@
         </member>
         <member name="T:nocscienceat.WinWingMcdu.Hardware.McduDeviceMask">
             <summary>Bitmask identifying which WinWing MCDU device variant is connected.</summary>
+        </member>
+        <member name="T:nocscienceat.WinWingMcdu.Hardware.McduUnit">
+            <summary>
+            Flight-deck MCDU position. The numeric value maps directly to the ToLiss
+            dataref/command unit token (e.g. <c>AirbusFBW/MCDU1*</c>, <c>MCDU2*</c>, <c>MCDU3*</c>).
+            </summary>
         </member>
         <member name="T:nocscienceat.WinWingMcdu.Hardware.McduLed">
             <summary>LED identifiers on the WinWing MCDU hardware.</summary>
@@ -118,8 +160,19 @@
             The panel handler should start a reconnection loop.
             </summary>
         </member>
-        <member name="P:nocscienceat.WinWingMcdu.Hardware.WinWingMcduHidDevice.IsFirstOfficer">
-            <summary>True if the detected device is a First Officer MCDU (uses MCDU2 datarefs).</summary>
+        <member name="P:nocscienceat.WinWingMcdu.Hardware.WinWingMcduHidDevice.Unit">
+            <summary>The flight-deck position (Captain/FirstOfficer/Observer) of the opened device.</summary>
+        </member>
+        <member name="M:nocscienceat.WinWingMcdu.Hardware.WinWingMcduHidDevice.UnitFromMask(nocscienceat.WinWingMcdu.Hardware.McduDeviceMask)">
+            <summary>Maps a device mask to its flight-deck MCDU unit.</summary>
+        </member>
+        <member name="M:nocscienceat.WinWingMcdu.Hardware.WinWingMcduHidDevice.DetectUnit(System.Int32,System.Int32)">
+            <summary>
+            Determines the flight-deck unit WITHOUT opening the device.
+            If <paramref name="forcePid"/> is non-zero, its mask is looked up in
+            <see cref="F:nocscienceat.WinWingMcdu.Hardware.McduConstants.KnownDevices"/>; otherwise the first present known
+            device on the USB bus is used. Defaults to <see cref="F:nocscienceat.WinWingMcdu.Hardware.McduUnit.Captain"/>.
+            </summary>
         </member>
         <member name="M:nocscienceat.WinWingMcdu.Hardware.WinWingMcduHidDevice.FindAndOpen(System.Int32,System.Int32)">
             <summary>
@@ -144,19 +197,46 @@
         <member name="M:nocscienceat.WinWingMcdu.Hardware.WinWingMcduHidDevice.ClearDisplay">
             <summary>Clears the display to blank spaces.</summary>
         </member>
-        <member name="M:nocscienceat.WinWingMcdu.Hardware.WinWingMcduHidDevice.CloseStreamPublic">
-            <summary>Closes the HID stream without disposing the device object.</summary>
-        </member>
         <member name="M:nocscienceat.WinWingMcdu.Hardware.WinWingMcduHidDevice.IsDeviceDisconnected(System.IO.IOException)">
             <summary>
             Checks if an IOException indicates the device was physically disconnected
             (Win32 ERROR_DEVICE_NOT_CONNECTED = 1167) vs. a read timeout.
             </summary>
         </member>
-        <member name="M:nocscienceat.WinWingMcdu.Hardware.WinWingMcduHidDevice.TryReopen(System.Int32,System.Int32)">
+        <member name="T:nocscienceat.WinWingMcdu.Panels.McduMetaPanelHandler">
             <summary>
-            Attempts to re-open the same device after a disconnect.
-            Returns true if the device was found and re-opened.
+            Virtual "meta" MCDU panel. Detects every connected WinWing MCDU device at
+            connect time and spawns one unit-aware <see cref="T:nocscienceat.WinWingMcdu.Panels.McduPanelHandler"/> per
+            physical device, binding each child to a specific USB Product ID and
+            <see cref="T:nocscienceat.WinWingMcdu.Hardware.McduUnit"/>. This replaces registering multiple standalone
+            <see cref="T:nocscienceat.WinWingMcdu.Panels.McduPanelHandler"/> instances that would otherwise race for the
+            same auto-detected device.
+            </summary>
+        </member>
+        <member name="P:nocscienceat.WinWingMcdu.Panels.McduMetaPanelHandler.PanelName">
+            <inheritdoc/>
+        </member>
+        <member name="P:nocscienceat.WinWingMcdu.Panels.McduMetaPanelHandler.IsConnected">
+            <inheritdoc/>
+        </member>
+        <member name="M:nocscienceat.WinWingMcdu.Panels.McduMetaPanelHandler.ConnectAsync(System.Threading.CancellationToken)">
+            <inheritdoc/>
+        </member>
+        <member name="M:nocscienceat.WinWingMcdu.Panels.McduMetaPanelHandler.DisconnectAsync">
+            <inheritdoc/>
+        </member>
+        <member name="M:nocscienceat.WinWingMcdu.Panels.McduMetaPanelHandler.DisposeAsync">
+            <inheritdoc/>
+        </member>
+        <member name="M:nocscienceat.WinWingMcdu.Panels.McduMetaPanelHandler.PanelNameForUnit(nocscienceat.WinWingMcdu.Hardware.McduUnit)">
+            <summary>Maps a flight-deck unit to its configuration/PanelName key.</summary>
+        </member>
+        <member name="M:nocscienceat.WinWingMcdu.Panels.McduMetaPanelHandler.BuildChildConfiguration(System.String)">
+            <summary>
+            Builds the configuration passed to a child handler. The meta panel is the
+            authority on device presence, so it forces <c>Panels:{panelName}:Enabled = true</c>
+            for the detected unit while leaving all other settings (brightness, product id,
+            dataref overrides, ...) intact via layering over the root configuration.
             </summary>
         </member>
         <member name="T:nocscienceat.WinWingMcdu.Panels.McduPanelHandler">
@@ -164,6 +244,23 @@
             WinWing MCDU panel handler. Communicates with the WinWing MCDU hardware
             via USB HID. Reads key presses, drives the character LCD display and LEDs,
             and bridges everything to X-Plane datarefs and commands via the ToLiss plugin.
+            </summary>
+        </member>
+        <member name="P:nocscienceat.WinWingMcdu.Panels.McduPanelHandler.UnitToken">
+            <summary>ToLiss dataref/command unit token for the active unit: "MCDU1" | "MCDU2" | "MCDU3".</summary>
+        </member>
+        <member name="P:nocscienceat.WinWingMcdu.Panels.McduPanelHandler.ScreenBrightnessDuIndex">
+            <summary>
+            Index into the <c>AirbusFBW/DUBrightness</c> float array for this unit's MCDU display.
+            6 = Captain MCDU, 7 = First Officer MCDU (both verified). 8 = Observer MCDU
+            (extrapolated from the Capt/FO pattern — unverified until testable).
+            </summary>
+        </member>
+        <member name="P:nocscienceat.WinWingMcdu.Panels.McduPanelHandler.EffectiveProductId">
+            <summary>
+            USB Product ID to open. When the meta panel binds this handler to a specific
+            device it passes a non-zero <c>forcePid</c>; otherwise the configured
+            <see cref="P:nocscienceat.WinWingMcdu.Configuration.WinWingMcduConfig.ProductId"/> (0 = auto-detect) is used.
             </summary>
         </member>
         <member name="M:nocscienceat.WinWingMcdu.Panels.McduPanelHandler.AnimatePlaneLandingAsync(nocscienceat.WinWingMcdu.Hardware.WinWingMcduHidDevice,System.Threading.CancellationToken)">
@@ -180,13 +277,19 @@
         <member name="M:nocscienceat.WinWingMcdu.Panels.McduPanelHandler.RegisterDataRefsAndCommands">
             <summary>
             Registers all dataref paths and X-Plane command paths used by the MCDU panel.
-            Uses the detected device mask to switch between MCDU1 (Captain) and MCDU2 (FO) paths.
+            Uses the detected unit to switch between MCDU1 (Captain), MCDU2 (FO) and MCDU3 (Observer) paths.
             Called by the base class before <see cref="M:nocscienceat.WinWingMcdu.Panels.McduPanelHandler.OnConnectedAsync(System.Threading.CancellationToken)"/>.
             </summary>
         </member>
         <member name="M:nocscienceat.WinWingMcdu.Panels.McduPanelHandler.CreateButtonDispatchTable">
             <summary>
             Builds the HID button ID ? command key dispatch table.
+            </summary>
+        </member>
+        <member name="M:nocscienceat.WinWingMcdu.Panels.McduPanelHandler.ToUnitPath(System.String)">
+            <summary>
+            Builds the full ToLiss dataref path for a layer on the active unit.
+            e.g. suffix "titleg" → "AirbusFBW/MCDU1titleg" (Captain) / "AirbusFBW/MCDU2titleg" (FO).
             </summary>
         </member>
         <member name="M:nocscienceat.WinWingMcdu.Panels.McduPanelHandler.SubscribeToDataRefsAsync(System.Threading.CancellationToken)">
